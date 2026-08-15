@@ -76,7 +76,7 @@ function setupSocket(io) {
       io.to(code).emit('user-joined', { users: getRoomUsers(code) });
     });
 
-    // --- LEAVE ROOM ---
+    // LEAVE ROOM
     socket.on('leave-room', () => handleLeave(socket));
     socket.on('disconnect', () => handleLeave(socket));
 
@@ -88,12 +88,12 @@ function setupSocket(io) {
         room.delete(socket.id);
         if (room.size === 0) rooms.delete(code);
       }
-      socket.to(code).emit('user-left', { users: getRoomUsers(code) });
+      socket.to(code).emit('user-left', { users: getRoomUsers(code), socketId: socket.id });
       socket.leave(code);
       socket.roomId = null;
     }
 
-    //  DRAWING: client sends a completed stroke 
+    // DRAWING: client sends a completed stroke 
     socket.on('draw-stroke', async (stroke) => {
       if (!socket.roomId) return;
 

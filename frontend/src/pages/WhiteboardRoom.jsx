@@ -75,9 +75,15 @@ export default function WhiteboardRoom() {
         });
 
         socket.on('user-joined', ({ users: u }) => setUsers(u));
-        socket.on('user-left', ({ users: u }) => {
+        socket.on('user-left', ({ users: u, socketId: leftId }) => {
           setUsers(u);
-          setCursors({});
+          if (leftId) {
+            setCursors((prev) => {
+              const next = { ...prev };
+              delete next[leftId];
+              return next;
+            });
+          }
         });
 
         socket.on('draw-stroke', (stroke) => {
